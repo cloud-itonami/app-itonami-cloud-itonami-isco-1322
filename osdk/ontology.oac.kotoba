@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-1322
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.isco1322miningmanageradmin.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-1322")
+  (:iri-base "https://itonami.cloud/ns/isco-1322-mining-manager-admin#")
+
+  (class :isco-1322-mining-manager-admin/ShiftSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:isco-1322-mining-manager-admin/DomainGovernedArtifact])
+    (:primary-key :isco-1322-mining-manager-admin/scheduleId)
+    (:required [:isco-1322-mining-manager-admin/scheduleId :isco-1322-mining-manager-admin/shiftDate :isco-1322-mining-manager-admin/shiftStart :isco-1322-mining-manager-admin/shiftEnd :isco-1322-mining-manager-admin/crewSize :isco-1322-mining-manager-admin/isApproved :isco-1322-mining-manager-admin/notes])
+    (:invariant "Every ActionType invocation must have a corresponding GovernorApproval with decision='approve' before the action executes. No override path")
+    (:meaning "Enforces that no administrative action executes without a prior governor approval record. Blocks any action targeting ShiftSchedule, Product"))
+
+  (class :isco-1322-mining-manager-admin/ProductionLog
+    (:extends [:kotoba/Resource])
+    (:implements [:isco-1322-mining-manager-admin/DomainGovernedArtifact])
+    (:primary-key :isco-1322-mining-manager-admin/logId)
+    (:required [:isco-1322-mining-manager-admin/logId :isco-1322-mining-manager-admin/logTimestamp :isco-1322-mining-manager-admin/materialType :isco-1322-mining-manager-admin/quantity :isco-1322-mining-manager-admin/unitOfMeasure :isco-1322-mining-manager-admin/sourceShiftId :isco-1322-mining-manager-admin/isVerified :isco-1322-mining-manager-admin/scheduleId :isco-1322-mining-manager-admin/orderId])
+    (:invariant "SafetyConcern.isEscalatedToHuman is always true. No action may set isResolved=true without a human actorId in the AuditLedgerEntry.")
+    (:meaning "Ensures that SafetyConcern objects are always escalated to human review and never resolved autonomously by the coordination robot."))
+
+  (class :isco-1322-mining-manager-admin/MaintenanceOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:isco-1322-mining-manager-admin/DomainGovernedArtifact])
+    (:primary-key :isco-1322-mining-manager-admin/orderId)
+    (:required [:isco-1322-mining-manager-admin/orderId :isco-1322-mining-manager-admin/equipmentId :isco-1322-mining-manager-admin/scheduledDate :isco-1322-mining-manager-admin/priority :isco-1322-mining-manager-admin/estimatedDurationHours :isco-1322-mining-manager-admin/isCompleted :isco-1322-mining-manager-admin/technicianNotes :isco-1322-mining-manager-admin/scheduleId])
+    (:invariant "No ActionType in this ontology may create, modify, or delete records that set extraction targets, production quotas, or safety clearance lev")
+    (:meaning "Hard-blocks any action that would constitute extraction decisions, production targeting, or mine-safety authority. These are operator/manage"))
+
+  (class :isco-1322-mining-manager-admin/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:isco-1322-mining-manager-admin/DomainGovernedArtifact])
+    (:primary-key :isco-1322-mining-manager-admin/concernId)
+    (:required [:isco-1322-mining-manager-admin/concernId :isco-1322-mining-manager-admin/reportedAt :isco-1322-mining-manager-admin/severity :isco-1322-mining-manager-admin/location :isco-1322-mining-manager-admin/description :isco-1322-mining-manager-admin/isEscalatedToHuman :isco-1322-mining-manager-admin/isResolved])
+    (:invariant "AuditLedgerEntry.isImmutable is always true. No update or delete action may target AuditLedgerEntry. Entries are ordered by recordedAt and r")
+    (:meaning "Guarantees that AuditLedgerEntry records are append-only and tamper-evident. Every administrative action produces exactly one ledger entry."))
+
+  (class :isco-1322-mining-manager-admin/GovernorApproval
+    (:extends [:kotoba/Resource])
+    (:implements [:isco-1322-mining-manager-admin/DomainGovernedArtifact])
+    (:primary-key :isco-1322-mining-manager-admin/approvalId)
+    (:required [:isco-1322-mining-manager-admin/approvalId :isco-1322-mining-manager-admin/actionType :isco-1322-mining-manager-admin/decision :isco-1322-mining-manager-admin/decidedAt :isco-1322-mining-manager-admin/rationale :isco-1322-mining-manager-admin/governorId])
+    (:invariant "All objectTypes in this ontology are administrative records. No objectType represents an operational control surface. Property mutations tha")
+    (:meaning "Validates that all object operations remain within the administrative support scope — shift scheduling, production data logging, maintenance"))
+
+  (class :isco-1322-mining-manager-admin/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:isco-1322-mining-manager-admin/DomainGovernedArtifact])
+    (:primary-key :isco-1322-mining-manager-admin/entryId)
+    (:required [:isco-1322-mining-manager-admin/entryId :isco-1322-mining-manager-admin/recordedAt :isco-1322-mining-manager-admin/actorId :isco-1322-mining-manager-admin/actionPerformed :isco-1322-mining-manager-admin/targetObjectType :isco-1322-mining-manager-admin/governorApprovalId :isco-1322-mining-manager-admin/isImmutable :isco-1322-mining-manager-admin/approvalId :isco-1322-mining-manager-admin/concernId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable append-only record in the audit ledger capturing every administrative action taken by the coordination robot."))
+
+  (relation :isco-1322-mining-manager-admin/shiftHasProductionLog
+    (:from :isco-1322-mining-manager-admin/ShiftSchedule)
+    (:to :isco-1322-mining-manager-admin/ProductionLog)
+    (:foreign-key :isco-1322-mining-manager-admin/scheduleId))
+
+  (relation :isco-1322-mining-manager-admin/shiftHasMaintenanceOrder
+    (:from :isco-1322-mining-manager-admin/ShiftSchedule)
+    (:to :isco-1322-mining-manager-admin/MaintenanceOrder)
+    (:foreign-key :isco-1322-mining-manager-admin/scheduleId))
+
+  (relation :isco-1322-mining-manager-admin/governorApprovalGatesAction
+    (:from :isco-1322-mining-manager-admin/GovernorApproval)
+    (:to :isco-1322-mining-manager-admin/AuditLedgerEntry)
+    (:foreign-key :isco-1322-mining-manager-admin/approvalId))
+
+  (relation :isco-1322-mining-manager-admin/safetyConcernEscalatedToLedger
+    (:from :isco-1322-mining-manager-admin/SafetyConcern)
+    (:to :isco-1322-mining-manager-admin/AuditLedgerEntry)
+    (:foreign-key :isco-1322-mining-manager-admin/concernId))
+
+  (relation :isco-1322-mining-manager-admin/maintenanceOrderLinkedToProductionLog
+    (:from :isco-1322-mining-manager-admin/MaintenanceOrder)
+    (:to :isco-1322-mining-manager-admin/ProductionLog)
+    (:foreign-key :isco-1322-mining-manager-admin/orderId))
+
+  (action :isco-1322-mining-manager-admin/create-shift-schedule
+    (:target :isco-1322-mining-manager-admin/ShiftSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new shift schedule record. Requires governor approval before execution. Blocked if the schedule conflicts with existing shifts for the same crew."))
+
+  (action :isco-1322-mining-manager-admin/log-production-data
+    (:target :isco-1322-mining-manager-admin/ProductionLog)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new production log entry for tracking purposes. Requires governor approval. Does not set or modify any extraction targets."))
+
+  (action :isco-1322-mining-manager-admin/schedule-maintenance
+    (:target :isco-1322-mining-manager-admin/MaintenanceOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a maintenance coordination order for equipment. Requires governor approval. Administrative scheduling only — not an operational maintenance directive."))
+
+  (action :isco-1322-mining-manager-admin/flag-safety-concern
+    (:target :isco-1322-mining-manager-admin/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a safety concern flag. Always escalates to human review. The robot never autonomously resolves safety concerns. Governor approval is required to create the record."))
+
+  (action :isco-1322-mining-manager-admin/approve-governor-decision
+    (:target :isco-1322-mining-manager-admin/GovernorApproval)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a governor approval or block decision for a pending administrative action. Creates an immutable audit trail entry."))
+
+  (action :isco-1322-mining-manager-admin/append-audit-entry
+    (:target :isco-1322-mining-manager-admin/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable entry to the audit ledger. Only the governor-gated actor pipeline can invoke this action. Entries are append-only and cannot be modified."))
+
+)
