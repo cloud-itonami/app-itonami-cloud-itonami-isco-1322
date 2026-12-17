@@ -8,20 +8,32 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace createShiftSchedule {
+export namespace confirmTaxonomyScheme {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalParentScheme: {
+      displayName: 'CanonicalParentScheme';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    codebookDigest: {
+      displayName: 'CodebookDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    crewSize: {
-      displayName: 'CrewSize';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,41 +53,35 @@ export namespace createShiftSchedule {
       nullable: false;
       type: 'string';
     };
-    isApproved: {
-      displayName: 'IsApproved';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    notes: {
-      displayName: 'Notes';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    scheduleId: {
-      displayName: 'ScheduleId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revisionLabel: {
+      displayName: 'RevisionLabel';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemeCode: {
+      displayName: 'SchemeCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    shiftDate: {
-      displayName: 'ShiftDate';
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
-    };
-    shiftEnd: {
-      displayName: 'ShiftEnd';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    shiftStart: {
-      displayName: 'ShiftStart';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,12 +98,16 @@ export namespace createShiftSchedule {
   };
 
   /**
-   * Creates a new shift schedule record. Requires governor approval before execution. Blocked if the schedule conflicts with existing shifts for the same crew.
+   * Confirm ISCO-1322 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalParentScheme: ActionParam.PrimitiveType<'string'>;
 
-    readonly crewSize?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly codebookDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,17 +115,15 @@ export namespace createShiftSchedule {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly notes?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly scheduleId: ActionParam.PrimitiveType<'string'>;
+    readonly revisionLabel?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly shiftDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly schemeCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly shiftEnd: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly shiftStart: ActionParam.PrimitiveType<'timestamp'>;
+    readonly schemeEntryId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +133,70 @@ export namespace createShiftSchedule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new shift schedule record. Requires governor approval before execution. Blocked if the schedule conflicts with existing shifts for the same crew.
+     * Confirm ISCO-1322 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: createShiftSchedule.Params,
+      args: confirmTaxonomyScheme.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<createShiftSchedule.Params>,
+      args: ReadonlyArray<confirmTaxonomyScheme.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Creates a new shift schedule record. Requires governor approval before execution. Blocked if the schedule conflicts with existing shifts for the same crew.
+ * Confirm ISCO-1322 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} canonicalParentScheme
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} codebookDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [crewSize]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
- * @param {ActionParam.PrimitiveType<"string">} [notes]
- * @param {ActionParam.PrimitiveType<"string">} scheduleId
- * @param {ActionParam.PrimitiveType<"timestamp">} shiftDate
- * @param {ActionParam.PrimitiveType<"timestamp">} shiftEnd
- * @param {ActionParam.PrimitiveType<"timestamp">} shiftStart
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [revisionLabel]
+ * @param {ActionParam.PrimitiveType<"string">} schemeCode
+ * @param {ActionParam.PrimitiveType<"string">} schemeEntryId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface createShiftSchedule extends ActionDefinition<createShiftSchedule.Signatures> {
+export interface confirmTaxonomyScheme extends ActionDefinition<confirmTaxonomyScheme.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'createShiftSchedule';
-    description: 'Creates a new shift schedule record. Requires governor approval before execution. Blocked if the schedule conflicts with existing shifts for the same crew.';
-    displayName: 'Create Shift Schedule';
+    apiName: 'confirmTaxonomyScheme';
+    description: 'Confirm ISCO-1322 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.';
+    displayName: 'Confirm Taxonomy Scheme';
     modifiedEntities: {
-      ShiftSchedule: {
+      Isco1322SchemeEntry: {
         created: true;
         modified: false;
       };
     };
-    parameters: createShiftSchedule.ParamsDefinition;
-    rid: 'ri.action.create-shift-schedule';
+    parameters: confirmTaxonomyScheme.ParamsDefinition;
+    rid: 'ri.action.confirm-taxonomy-scheme';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'create-shift-schedule';
+    unsanitizedApiName: 'confirm-taxonomy-scheme';
 
-    signatures: createShiftSchedule.Signatures;
+    signatures: confirmTaxonomyScheme.Signatures;
   };
-  apiName: 'createShiftSchedule';
+  apiName: 'confirmTaxonomyScheme';
   type: 'action';
-  unsanitizedApiName: 'create-shift-schedule';
+  unsanitizedApiName: 'confirm-taxonomy-scheme';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const createShiftSchedule: createShiftSchedule = {
-  apiName: 'createShiftSchedule',
+export const confirmTaxonomyScheme: confirmTaxonomyScheme = {
+  apiName: 'confirmTaxonomyScheme',
   type: 'action',
-  unsanitizedApiName: 'create-shift-schedule',
+  unsanitizedApiName: 'confirm-taxonomy-scheme',
   osdkMetadata: $osdkMetadata,
 };
